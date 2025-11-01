@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>移動しています…</title>
+
+  <!-- ここを目的のURLに書き換えてください -->
+  <meta name="redirect-target" content="https://dsc.gg/hokago-zensen" />
+
+  <!-- metaリフレッシュ（5秒後にリダイレクト） -->
+  <meta http-equiv="refresh" content="0;url=https://dsc.gg/hokago-zensen" />
+
+  <style>
+    /* 軽いセンタリングと見た目 */
+    body {
+      font-family: system-ui, -apple-system, "Helvetica Neue", Helvetica, "Noto Sans JP", "メイリオ", Meiryo, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #f7fafc;
+      color: #111827;
+    }
+    .card {
+      background: white;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.08);
+      max-width: 520px;
+      width: 92%;
+      text-align: center;
+    }
+    .count {
+      font-weight: 700;
+      font-size: 2rem;
+      margin: 8px 0 16px;
+    }
+    a.button {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      background: #2563eb;
+      color: white;
+      font-weight: 600;
+    }
+    .muted { color: #6b7280; font-size: 0.95rem; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card" role="status" aria-live="polite">
+    <h1>別サイトへ移動します</h1>
+    <p class="muted">自動的に移動します。移動しない場合は下のボタンをクリックしてください。</p>
+
+    <p class="count" id="countdown">5</p>
+
+    <!-- ユーザーがすぐ移動したいときのボタン（フォールバックも兼ねる） -->
+    <p><a id="goto" class="button" href="https://dsc.gg/hokago-zensen">今すぐ移動</a></p>
+
+    <p class="muted">もしこのページに留まりたい場合はブラウザの「戻る」を押してください。</p>
+  </div>
+
+  <script>
+    (function () {
+      // ここを目的のURLに書き換えてください（metaの内容と合わせると安全）
+      var TARGET_URL = document.querySelector('meta[name="redirect-target"]').content || 'https://dsc.gg/hokago-zensen';
+
+      // カウントダウン（metaリフレッシュと同じ秒数に合わせる）
+      var seconds = 0;
+      var el = document.getElementById('countdown');
+      var link = document.getElementById('goto');
+      link.href = TARGET_URL;
+
+      // 1秒ごとに表示を更新して0になったら location.replace で移動
+      var intervalId = setInterval(function () {
+        seconds -= 1;
+        if (seconds <= 0) {
+          clearInterval(intervalId);
+          el.textContent = '0';
+          // location.replace を使うことで履歴に残さず遷移（戻るでこの中間ページを踏まない）
+          try {
+            location.replace(TARGET_URL);
+          } catch (e) {
+            // 何らかの理由でJSが失敗した場合は location.href を試す
+            location.href = TARGET_URL;
+          }
+        } else {
+          el.textContent = seconds;
+        }
+      }, 1000);
+
+      // 安全策：万が一JSが遅い/停止しても meta.refresh が効くようにしている（headに設定済み）
+    })();
+  </script>
+
+  <!-- JavaScript無効時のフォールバック -->
+  <noscript>
+    <div style="text-align:center; margin-top:12px; color:#7f7f7f;">
+      JavaScriptが無効です。<a href="https://dsc.gg/hokago-zensen">こちらをクリックして移動してください。</a>
+    </div>
+  </noscript>
+</body>
+</html>
